@@ -1,0 +1,443 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Auth & RBAC Helpers
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'mdjahid866372@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdminDocActive() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || isAdminDocActive();
+    }
+
+    // Backend enforcement: blocked or deactivated users are denied access to protected collections
+    function isNotBlocked() {
+      return isSignedIn() && (
+        isAdmin()
+        || !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.blocked == false
+        )
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string
+        && val.size() <= 1000
+        && (val.size() == 0 || val.matches('^https?://.*'));
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidOptionalAdAppId(val) {
+      return val is string
+        && val.size() <= 64
+        && (val.size() == 0 || val.matches('^ca-app-pub-[0-9]{16}~[0-9]{10}$'));
+    }
+
+    function isValidOptionalAdUnitId(val) {
+      return val is string
+        && val.size() <= 64
+        && (val.size() == 0 || val.matches('^ca-app-pub-[0-9]{16}/[0-9]{10}$'));
+    }
+
+    // -------------------------------------------------------------------------
+    // Schema Validators
+    // -------------------------------------------------------------------------
+    function isValidAdminUser(d, adminId) {
+      return d.keys().hasAll(['uid', 'email', 'role', 'active', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt'])
+        && d.uid == adminId
+        && isValidString(d.email, 3, 254)
+        && (!('displayName' in d) || isValidString(d.displayName, 0, 120))
+        && d.role in ['owner', 'admin']
+        && d.active is bool
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidUserRecord(d, userId) {
+      return d.keys().hasAll(['uid', 'email', 'role', 'active', 'blocked', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoUrl', 'role', 'active',
+          'blocked', 'blockReason', 'createdAt', 'lastSeenAt', 'updatedAt'
+        ])
+        && d.uid == userId
+        && isValidString(d.email, 3, 254)
+        && (!('displayName' in d) || isValidString(d.displayName, 0, 120))
+        && (!('photoUrl' in d) || isValidOptionalUrl(d.photoUrl))
+        && d.role in ['user', 'admin']
+        && d.active is bool
+        && d.blocked is bool
+        && (!('blockReason' in d) || isValidString(d.blockReason, 0, 300))
+        && isValidTimestamp(d.createdAt)
+        && (!('lastSeenAt' in d) || isValidTimestamp(d.lastSeenAt))
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidPrompt(d) {
+      return d.keys().hasAll([
+          'title', 'promptText', 'audience', 'categoryId', 'categoryLabel',
+          'aspectRatio', 'recommendedTool', 'imageUrl', 'sortOrder',
+          'published', 'featured', 'popular', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'title', 'promptText', 'audience', 'categoryId', 'categoryLabel',
+          'language', 'aspectRatio', 'recommendedTool', 'imageUrl', 'accentStyleIndex',
+          'keywords', 'sortOrder', 'published', 'featured', 'popular',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(d.title, 2, 180)
+        && isValidString(d.promptText, 6, 6000)
+        && d.audience in ['boys', 'girls']
+        && isValidString(d.categoryId, 1, 100)
+        && isValidString(d.categoryLabel, 1, 80)
+        && (!('language' in d) || d.language in ['en', 'bn', 'both'])
+        && isValidString(d.aspectRatio, 3, 12)
+        && isValidString(d.recommendedTool, 1, 60)
+        && isValidOptionalUrl(d.imageUrl)
+        && (!('accentStyleIndex' in d) || (d.accentStyleIndex is int && d.accentStyleIndex >= 0 && d.accentStyleIndex <= 20))
+        && (!('keywords' in d) || (d.keywords is list && d.keywords.size() <= 30))
+        && d.sortOrder is int && d.sortOrder >= 0 && d.sortOrder <= 100000
+        && d.published is bool
+        && d.featured is bool
+        && d.popular is bool
+        && isValidString(d.createdBy, 1, 128)
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidCategory(d) {
+      return d.keys().hasAll(['label', 'audience', 'sortOrder', 'enabled', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['label', 'audience', 'sortOrder', 'enabled', 'createdAt', 'updatedAt'])
+        && isValidString(d.label, 1, 80)
+        && d.audience in ['boys', 'girls', 'both']
+        && d.sortOrder is int && d.sortOrder >= 0 && d.sortOrder <= 1000
+        && d.enabled is bool
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidSocialLink(d) {
+      return d.keys().hasAll(['platform', 'label', 'url', 'enabled', 'sortOrder', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['platform', 'label', 'url', 'enabled', 'sortOrder', 'createdAt', 'updatedAt'])
+        && d.platform in ['youtube', 'facebook', 'tiktok', 'telegram_channel', 'telegram_support', 'custom']
+        && isValidString(d.label, 1, 80)
+        && isValidOptionalUrl(d.url)
+        && d.enabled is bool
+        && d.sortOrder is int && d.sortOrder >= 0 && d.sortOrder <= 1000
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidDeveloperProfile(d) {
+      return d.keys().hasAll(['name', 'title', 'bio', 'appDescription', 'updatedAt'])
+        && d.keys().hasOnly(['name', 'title', 'photoUrl', 'bio', 'appDescription', 'updatedBy', 'updatedAt'])
+        && isValidString(d.name, 1, 100)
+        && isValidString(d.title, 1, 120)
+        && (!('photoUrl' in d) || isValidOptionalUrl(d.photoUrl))
+        && isValidString(d.bio, 0, 2000)
+        && isValidString(d.appDescription, 0, 2000)
+        && (!('updatedBy' in d) || isValidString(d.updatedBy, 0, 128))
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidAppSettings(d) {
+      return d.keys().hasAll([
+          'appName', 'defaultLanguage', 'allowUserLanguageSwitch', 'fontStyle',
+          'fontScale', 'maintenanceMode', 'announcementEnabled', 'featuredSectionEnabled',
+          'toolBgRemoverEnabled', 'toolPhotoEnhancerEnabled', 'toolBgChangerEnabled',
+          'toolStyleEditorEnabled', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'appName', 'appLogoUrl', 'appVersionDisplay', 'appTagline',
+          'defaultLanguage', 'allowUserLanguageSwitch', 'fontStyle', 'fontScale',
+          'homeHeading', 'homeSubtitle', 'promptsHubTitle', 'promptsHubSubtitle',
+          'boysSectionTitle', 'girlsSectionTitle',
+          'maintenanceMode', 'maintenanceMessage',
+          'announcementEnabled', 'announcementText', 'featuredSectionEnabled',
+          'supportInfo', 'privacyPolicyUrl', 'privacyPolicyText', 'aboutAppText',
+          'toolBgRemoverEnabled', 'toolPhotoEnhancerEnabled', 'toolBgChangerEnabled',
+          'toolStyleEditorEnabled', 'updatedBy', 'updatedAt'
+        ])
+        && isValidString(d.appName, 1, 80)
+        && (!('appLogoUrl' in d) || isValidOptionalUrl(d.appLogoUrl))
+        && (!('appVersionDisplay' in d) || isValidString(d.appVersionDisplay, 0, 32))
+        && (!('appTagline' in d) || isValidString(d.appTagline, 0, 120))
+        && d.defaultLanguage in ['en', 'bn']
+        && d.allowUserLanguageSwitch is bool
+        && d.fontStyle in ['space_grotesk', 'outfit', 'plus_jakarta_sans', 'hind_siliguri', 'noto_sans_bengali']
+        && (d.fontScale is number && d.fontScale >= 0.8 && d.fontScale <= 1.35)
+        && (!('homeHeading' in d) || isValidString(d.homeHeading, 0, 160))
+        && (!('homeSubtitle' in d) || isValidString(d.homeSubtitle, 0, 240))
+        && (!('promptsHubTitle' in d) || isValidString(d.promptsHubTitle, 0, 120))
+        && (!('promptsHubSubtitle' in d) || isValidString(d.promptsHubSubtitle, 0, 240))
+        && (!('boysSectionTitle' in d) || isValidString(d.boysSectionTitle, 0, 80))
+        && (!('girlsSectionTitle' in d) || isValidString(d.girlsSectionTitle, 0, 80))
+        && d.maintenanceMode is bool
+        && (!('maintenanceMessage' in d) || isValidString(d.maintenanceMessage, 0, 600))
+        && d.announcementEnabled is bool
+        && (!('announcementText' in d) || isValidString(d.announcementText, 0, 600))
+        && d.featuredSectionEnabled is bool
+        && (!('supportInfo' in d) || isValidString(d.supportInfo, 0, 800))
+        && (!('privacyPolicyUrl' in d) || isValidOptionalUrl(d.privacyPolicyUrl))
+        && (!('privacyPolicyText' in d) || isValidString(d.privacyPolicyText, 0, 4000))
+        && (!('aboutAppText' in d) || isValidString(d.aboutAppText, 0, 2000))
+        && d.toolBgRemoverEnabled is bool
+        && d.toolPhotoEnhancerEnabled is bool
+        && d.toolBgChangerEnabled is bool
+        && d.toolStyleEditorEnabled is bool
+        && (!('updatedBy' in d) || isValidString(d.updatedBy, 0, 128))
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidBanner(d) {
+      return d.keys().hasAll(['title', 'imageUrl', 'active', 'sortOrder', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['title', 'subtitle', 'badgeText', 'imageUrl', 'ctaLabel', 'ctaTarget', 'sortOrder', 'active', 'createdAt', 'updatedAt'])
+        && isValidString(d.title, 1, 140)
+        && (!('subtitle' in d) || isValidString(d.subtitle, 0, 240))
+        && (!('badgeText' in d) || isValidString(d.badgeText, 0, 40))
+        && isValidOptionalUrl(d.imageUrl)
+        && (!('ctaLabel' in d) || isValidString(d.ctaLabel, 0, 40))
+        && (!('ctaTarget' in d) || isValidString(d.ctaTarget, 0, 100))
+        && d.sortOrder is int && d.sortOrder >= 0 && d.sortOrder <= 100
+        && d.active is bool
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidAnnouncement(d) {
+      return d.keys().hasAll(['title', 'message', 'severity', 'active', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['title', 'message', 'severity', 'active', 'createdAt', 'updatedAt'])
+        && isValidString(d.title, 1, 120)
+        && isValidString(d.message, 1, 800)
+        && d.severity in ['info', 'update', 'warning']
+        && d.active is bool
+        && isValidTimestamp(d.createdAt)
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    function isValidActivityLog(d) {
+      return d.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetType', 'summary', 'createdAt'])
+        && d.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && isValidString(d.actorUid, 1, 128)
+        && isValidString(d.actorEmail, 3, 254)
+        && isValidString(d.action, 2, 80)
+        && isValidString(d.targetType, 2, 60)
+        && (!('targetId' in d) || isValidString(d.targetId, 0, 128))
+        && isValidString(d.summary, 2, 500)
+        && isValidTimestamp(d.createdAt);
+    }
+
+    function isValidAdConfig(d) {
+      return d.keys().hasAll([
+          'liveAdsEnabled', 'adsMasterEnabled', 'adsInMaintenanceMode',
+          'bannerEnabled', 'nativeEnabled', 'interstitialEnabled', 'rewardedEnabled',
+          'bannerOnHome', 'bannerOnPrompts', 'nativeOnHome', 'nativeInPromptsGallery',
+          'interstitialOnGalleryOpen', 'interstitialOnProjectSave',
+          'interstitialCooldownSeconds', 'interstitialMaxPerSession',
+          'interstitialEveryNActions', 'nativeEveryNItems', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'liveAdsEnabled', 'adsMasterEnabled', 'adsInMaintenanceMode',
+          'bannerEnabled', 'nativeEnabled', 'interstitialEnabled', 'rewardedEnabled',
+          'bannerOnHome', 'bannerOnPrompts', 'nativeOnHome', 'nativeInPromptsGallery',
+          'interstitialOnGalleryOpen', 'interstitialOnProjectSave',
+          'interstitialCooldownSeconds', 'interstitialMaxPerSession',
+          'interstitialEveryNActions', 'nativeEveryNItems',
+          'admobAppId', 'bannerAdUnitId', 'nativeAdUnitId',
+          'interstitialAdUnitId', 'rewardedAdUnitId', 'updatedBy', 'updatedAt'
+        ])
+        && d.liveAdsEnabled is bool
+        && d.adsMasterEnabled is bool
+        && d.adsInMaintenanceMode is bool
+        && d.bannerEnabled is bool
+        && d.nativeEnabled is bool
+        && d.interstitialEnabled is bool
+        && d.rewardedEnabled is bool
+        && d.bannerOnHome is bool
+        && d.bannerOnPrompts is bool
+        && d.nativeOnHome is bool
+        && d.nativeInPromptsGallery is bool
+        && d.interstitialOnGalleryOpen is bool
+        && d.interstitialOnProjectSave is bool
+        && d.interstitialCooldownSeconds is int && d.interstitialCooldownSeconds >= 30 && d.interstitialCooldownSeconds <= 3600
+        && d.interstitialMaxPerSession is int && d.interstitialMaxPerSession >= 1 && d.interstitialMaxPerSession <= 20
+        && d.interstitialEveryNActions is int && d.interstitialEveryNActions >= 1 && d.interstitialEveryNActions <= 20
+        && d.nativeEveryNItems is int && d.nativeEveryNItems >= 2 && d.nativeEveryNItems <= 20
+        && (!('admobAppId' in d) || isValidOptionalAdAppId(d.admobAppId))
+        && (!('bannerAdUnitId' in d) || isValidOptionalAdUnitId(d.bannerAdUnitId))
+        && (!('nativeAdUnitId' in d) || isValidOptionalAdUnitId(d.nativeAdUnitId))
+        && (!('interstitialAdUnitId' in d) || isValidOptionalAdUnitId(d.interstitialAdUnitId))
+        && (!('rewardedAdUnitId' in d) || isValidOptionalAdUnitId(d.rewardedAdUnitId))
+        && (!('updatedBy' in d) || isValidString(d.updatedBy, 0, 128))
+        && isValidTimestamp(d.updatedAt);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == adminId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming(), adminId);
+      allow update: if isAdmin()
+        && isValidAdminUser(incoming(), adminId)
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && adminId != request.auth.uid;
+    }
+
+    match /users/{userId} {
+      // User can read their own account status even when blocked so the UI displays the block state immediately
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserRecord(incoming(), userId)
+        && (
+          isAdmin()
+          || (
+            request.auth.uid == userId
+            && incoming().email == request.auth.token.email
+            && incoming().role == 'user'
+            && incoming().active == true
+            && incoming().blocked == false
+          )
+        );
+      allow update: if isSignedIn()
+        && isValidUserRecord(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && (
+          isAdmin()
+          || (
+            request.auth.uid == userId
+            && existing().active == true
+            && existing().blocked == false
+            && incoming().role == existing().role
+            && incoming().active == existing().active
+            && incoming().blocked == existing().blocked
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'lastSeenAt', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Protected content: blocked or deactivated users receive PERMISSION_DENIED directly from Firestore
+    match /prompts/{promptId} {
+      allow get, list: if (isNotBlocked() && resource.data.published == true) || isAdmin();
+      allow create: if isAdmin() && isValidId(promptId) && isValidPrompt(incoming());
+      allow update: if isAdmin()
+        && isValidPrompt(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow get, list: if (isNotBlocked() && resource.data.enabled == true) || isAdmin();
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdmin()
+        && isValidCategory(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /socialLinks/{linkId} {
+      allow get, list: if (isNotBlocked() && resource.data.enabled == true) || isAdmin();
+      allow create: if isAdmin() && isValidId(linkId) && isValidSocialLink(incoming());
+      allow update: if isAdmin()
+        && isValidSocialLink(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /developerProfile/{profileId} {
+      allow get: if (isNotBlocked() && profileId == 'main') || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(profileId) && isValidDeveloperProfile(incoming());
+      allow delete: if isAdmin() && profileId != 'main';
+    }
+
+    match /appSettings/{settingId} {
+      allow get: if (isNotBlocked() && settingId == 'main') || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidAppSettings(incoming());
+      allow delete: if isAdmin() && settingId != 'main';
+    }
+
+    match /banners/{bannerId} {
+      allow get, list: if (isNotBlocked() && resource.data.active == true) || isAdmin();
+      allow create: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming());
+      allow update: if isAdmin()
+        && isValidBanner(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow get, list: if (isNotBlocked() && resource.data.active == true) || isAdmin();
+      allow create: if isAdmin() && isValidId(announcementId) && isValidAnnouncement(incoming());
+      allow update: if isAdmin()
+        && isValidAnnouncement(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /adConfig/{configId} {
+      allow get: if (isNotBlocked() && configId == 'main') || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(configId) && isValidAdConfig(incoming());
+      allow delete: if isAdmin() && configId != 'main';
+    }
+
+    match /admin_activity_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && isValidActivityLog(incoming())
+        && incoming().actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

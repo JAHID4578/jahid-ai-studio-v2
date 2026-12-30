@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record granting RBAC access to the JAHID AI STUDIO Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "admin"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["uid", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Signed-in Android User App account tracked for admin moderation, blocking, and analytics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "active": { "type": "boolean" },
+        "blocked": { "type": "boolean" },
+        "blockReason": { "type": "string" },
+        "createdAt": { "type": "timestamp" },
+        "lastSeenAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["uid", "email", "role", "active", "blocked", "createdAt", "updatedAt"]
+    },
+    "PromptDocument": {
+      "title": "PromptDocument",
+      "description": "AI photo editing prompt synced in real time between Web Admin Dashboard and Android User App.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "promptText": { "type": "string" },
+        "audience": { "type": "string", "enum": ["boys", "girls"] },
+        "categoryId": { "type": "string" },
+        "categoryLabel": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "bn", "both"] },
+        "aspectRatio": { "type": "string" },
+        "recommendedTool": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "accentStyleIndex": { "type": "integer" },
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "sortOrder": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "popular": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": [
+        "title",
+        "promptText",
+        "audience",
+        "categoryId",
+        "categoryLabel",
+        "aspectRatio",
+        "recommendedTool",
+        "imageUrl",
+        "sortOrder",
+        "published",
+        "featured",
+        "popular",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CategoryDocument": {
+      "title": "CategoryDocument",
+      "description": "Dynamic Boys/Girls prompt categories synced to Android.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "audience": { "type": "string", "enum": ["boys", "girls", "both"] },
+        "sortOrder": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["label", "audience", "sortOrder", "enabled", "createdAt", "updatedAt"]
+    },
+    "SocialLinkDocument": {
+      "title": "SocialLinkDocument",
+      "description": "Configurable social media and support link shown in Android Developer Profile.",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "enum": ["youtube", "facebook", "tiktok", "telegram_channel", "telegram_support", "custom"] },
+        "label": { "type": "string" },
+        "url": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["platform", "label", "url", "enabled", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "DeveloperProfileDocument": {
+      "title": "DeveloperProfileDocument",
+      "description": "Developer profile metadata (photo, name, title, biography, app description) synced to Android.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "bio": { "type": "string" },
+        "appDescription": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["name", "title", "bio", "appDescription", "updatedAt"]
+    },
+    "AppSettingsDocument": {
+      "title": "AppSettingsDocument",
+      "description": "Global studio configuration: language, font style/size, customizable copy, maintenance mode, AI tool toggles, support & privacy.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string" },
+        "appLogoUrl": { "type": "string" },
+        "appVersionDisplay": { "type": "string" },
+        "appTagline": { "type": "string" },
+        "defaultLanguage": { "type": "string", "enum": ["en", "bn"] },
+        "allowUserLanguageSwitch": { "type": "boolean" },
+        "fontStyle": { "type": "string", "enum": ["space_grotesk", "outfit", "plus_jakarta_sans", "hind_siliguri", "noto_sans_bengali"] },
+        "fontScale": { "type": "number" },
+        "homeHeading": { "type": "string" },
+        "homeSubtitle": { "type": "string" },
+        "promptsHubTitle": { "type": "string" },
+        "promptsHubSubtitle": { "type": "string" },
+        "boysSectionTitle": { "type": "string" },
+        "girlsSectionTitle": { "type": "string" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementText": { "type": "string" },
+        "featuredSectionEnabled": { "type": "boolean" },
+        "supportInfo": { "type": "string" },
+        "privacyPolicyUrl": { "type": "string" },
+        "privacyPolicyText": { "type": "string" },
+        "aboutAppText": { "type": "string" },
+        "toolBgRemoverEnabled": { "type": "boolean" },
+        "toolPhotoEnhancerEnabled": { "type": "boolean" },
+        "toolBgChangerEnabled": { "type": "boolean" },
+        "toolStyleEditorEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": [
+        "appName",
+        "defaultLanguage",
+        "allowUserLanguageSwitch",
+        "fontStyle",
+        "fontScale",
+        "maintenanceMode",
+        "announcementEnabled",
+        "featuredSectionEnabled",
+        "toolBgRemoverEnabled",
+        "toolPhotoEnhancerEnabled",
+        "toolBgChangerEnabled",
+        "toolStyleEditorEnabled",
+        "updatedAt"
+      ]
+    },
+    "BannerDocument": {
+      "title": "BannerDocument",
+      "description": "Hero banner synced to Android Home.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "badgeText": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "ctaLabel": { "type": "string" },
+        "ctaTarget": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["title", "imageUrl", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "AnnouncementDocument": {
+      "title": "AnnouncementDocument",
+      "description": "Active studio announcements displayed on Android Home.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "severity": { "type": "string", "enum": ["info", "update", "warning"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["title", "message", "severity", "active", "createdAt", "updatedAt"]
+    },
+    "AdminActivityLog": {
+      "title": "AdminActivityLog",
+      "description": "Immutable append-only audit log recording admin actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "summary", "createdAt"]
+    },
+    "AdConfigDocument": {
+      "title": "AdConfigDocument",
+      "description": "Remote Google AdMob configuration (doc ID: main). Keeps liveAdsEnabled false by default and validates unit IDs and frequency caps.",
+      "type": "object",
+      "properties": {
+        "liveAdsEnabled": { "type": "boolean" },
+        "adsMasterEnabled": { "type": "boolean" },
+        "adsInMaintenanceMode": { "type": "boolean" },
+        "bannerEnabled": { "type": "boolean" },
+        "nativeEnabled": { "type": "boolean" },
+        "interstitialEnabled": { "type": "boolean" },
+        "rewardedEnabled": { "type": "boolean" },
+        "bannerOnHome": { "type": "boolean" },
+        "bannerOnPrompts": { "type": "boolean" },
+        "nativeOnHome": { "type": "boolean" },
+        "nativeInPromptsGallery": { "type": "boolean" },
+        "interstitialOnGalleryOpen": { "type": "boolean" },
+        "interstitialOnProjectSave": { "type": "boolean" },
+        "interstitialCooldownSeconds": { "type": "integer" },
+        "interstitialMaxPerSession": { "type": "integer" },
+        "interstitialEveryNActions": { "type": "integer" },
+        "nativeEveryNItems": { "type": "integer" },
+        "admobAppId": { "type": "string" },
+        "bannerAdUnitId": { "type": "string" },
+        "nativeAdUnitId": { "type": "string" },
+        "interstitialAdUnitId": { "type": "string" },
+        "rewardedAdUnitId": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": [
+        "liveAdsEnabled",
+        "adsMasterEnabled",
+        "adsInMaintenanceMode",
+        "bannerEnabled",
+        "nativeEnabled",
+        "interstitialEnabled",
+        "rewardedEnabled",
+        "bannerOnHome",
+        "bannerOnPrompts",
+        "nativeOnHome",
+        "nativeInPromptsGallery",
+        "interstitialOnGalleryOpen",
+        "interstitialOnProjectSave",
+        "interstitialCooldownSeconds",
+        "interstitialMaxPerSession",
+        "interstitialEveryNActions",
+        "nativeEveryNItems",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Authorized admin accounts." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Signed-in studio users." },
+    "/prompts/{promptId}": { "schema": { "$ref": "#/entities/PromptDocument" }, "description": "Boys & Girls AI prompts." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/CategoryDocument" }, "description": "Dynamic prompt categories." },
+    "/socialLinks/{linkId}": { "schema": { "$ref": "#/entities/SocialLinkDocument" }, "description": "Social & support links." },
+    "/developerProfile/{profileId}": { "schema": { "$ref": "#/entities/DeveloperProfileDocument" }, "description": "Developer profile (doc ID: main)." },
+    "/appSettings/{settingId}": { "schema": { "$ref": "#/entities/AppSettingsDocument" }, "description": "Global studio settings (doc ID: main)." },
+    "/banners/{bannerId}": { "schema": { "$ref": "#/entities/BannerDocument" }, "description": "Home hero banners." },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/AnnouncementDocument" }, "description": "Studio announcements." },
+    "/adConfig/{configId}": { "schema": { "$ref": "#/entities/AdConfigDocument" }, "description": "Google AdMob remote configuration (doc ID: main)." },
+    "/admin_activity_logs/{logId}": { "schema": { "$ref": "#/entities/AdminActivityLog" }, "description": "Immutable audit logs." }
+  }
+}

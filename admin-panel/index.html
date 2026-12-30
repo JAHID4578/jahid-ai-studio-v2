@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAHID AI STUDIO — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Auth Gate Screen (Google Sign-In ONLY) -->
+  <section id="login-screen" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-orb">JA</div>
+      <h1>JAHID AI STUDIO</h1>
+      <p>Secure Administrator Portal. Sign in with an authorized Google account to manage prompts, categories, banners, tools, and studio settings.</p>
+      <div id="login-error" class="error-banner hidden"></div>
+      <button id="google-login-btn" type="button" class="btn btn-primary" style="width:100%">
+        Continue with Google
+      </button>
+      <div class="auth-note">
+        Protected by Firebase Authentication &amp; Firestore Security Rules. Public registration is disabled.
+      </div>
+    </div>
+  </section>
+
+  <!-- Unauthorized Screen -->
+  <section id="denied-screen" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="brand-orb" style="background:linear-gradient(135deg,#ef4444,#9333ea)">!</div>
+      <h1>Access Denied</h1>
+      <p id="denied-message">This Google account does not have administrator privileges for JAHID AI STUDIO.</p>
+      <button id="denied-logout-btn" type="button" class="btn btn-secondary" style="width:100%">
+        Sign Out &amp; Switch Account
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Admin Workspace -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">JA</div>
+        <div>
+          <div class="sidebar-title">JAHID AI STUDIO</div>
+          <div class="sidebar-subtitle">Admin Panel</div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button id="sidebar-logout-btn" type="button" class="nav-item danger">
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" type="button" class="icon-btn menu-toggle" aria-label="Toggle Menu">☰</button>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <span id="app-status-pill" class="status-pill">Live</span>
+          <div class="admin-chip">
+            <div id="admin-avatar" class="admin-avatar">JE</div>
+            <span id="admin-email-text" class="admin-email-text">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <div id="modal-root" class="modal-root"></div>
+  <div id="toast-host" class="toast-host"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

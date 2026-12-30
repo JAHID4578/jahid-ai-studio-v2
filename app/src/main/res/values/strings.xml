@@ -1,0 +1,163 @@
+<resources>
+    <string name="app_name">Jahid AI Studio</string>
+    <string name="brand_title">JAHID</string>
+    <string name="brand_subtitle">AI STUDIO</string>
+    <string name="tagline">Next-Gen Photo Studio</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_editor">AI Editor</string>
+    <string name="nav_prompts">Prompts</string>
+    <string name="nav_projects">My Projects</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Home dashboard -->
+    <string name="home_search_placeholder">Search tools, styles, prompts…</string>
+    <string name="home_hero_badge">STUDIO V1.0</string>
+    <string name="home_hero_title">Craft Studio-Grade\nVisuals in Seconds</string>
+    <string name="home_hero_cta">Open AI Editor</string>
+    <string name="home_featured_title">Featured AI Editing</string>
+    <string name="home_popular_tools_title">Popular Tools</string>
+    <string name="home_prompt_library_title">AI Prompt Library</string>
+    <string name="home_prompt_library_subtitle">Curated lighting, camera &amp; retouch recipes</string>
+    <string name="home_recent_projects_title">Recent Projects</string>
+    <string name="home_fav_prompts_title">Favourite Prompts</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_import_photo">Import Photo</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_copy_prompt">Copy</string>
+    <string name="action_chatgpt">ChatGPT</string>
+    <string name="action_gemini">Gemini</string>
+    <string name="action_download">Download</string>
+
+    <!-- Theme modes -->
+    <string name="theme_night">Night Mode</string>
+    <string name="theme_night_desc">Deep black &amp; glowing purple</string>
+    <string name="theme_day">Day Mode</string>
+    <string name="theme_day_desc">Crisp white &amp; royal purple</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_system_desc">Follow Android appearance</string>
+
+    <!-- Empty & status messages -->
+    <string name="empty_projects_title">No projects yet</string>
+    <string name="empty_projects_body">Import a photo from your gallery to start framing, styling, and pairing it with curated AI prompts.</string>
+    <string name="empty_favorites_title">No favourite prompts yet</string>
+    <string name="empty_favorites_body">Tap the heart icon on any prompt in the library to pin it here for quick studio access.</string>
+    <string name="empty_search_title">No matching results</string>
+    <string name="empty_search_body">Try another keyword like &quot;background&quot;, &quot;portrait&quot;, &quot;enhance&quot;, or &quot;neon&quot;.</string>
+    <string name="stage_one_notice">Live preview adjustments run on-device. Cloud AI generative processing activates in the next release stage.</string>
+    <string name="prompt_copied_toast">Prompt copied to clipboard</string>
+    <string name="prompt_copied_opening_chatgpt">Prompt copied — opening ChatGPT</string>
+    <string name="prompt_copied_opening_gemini">Prompt copied — opening Gemini</string>
+    <string name="image_downloaded_toast">Image saved to Gallery (Pictures/JahidAIStudio)</string>
+    <string name="image_download_failed_toast">Could not save image to Gallery</string>
+    <string name="storage_permission_denied_toast">Storage permission is required on Android 9 or older to save images</string>
+    <string name="project_saved_toast">Project saved to My Projects</string>
+    <string name="project_deleted_toast">Project removed</string>
+    <string name="settings_reset_toast">Studio preferences reset</string>
+
+    <!-- Tools -->
+    <string name="tool_bg_remover">Background Remover</string>
+    <string name="tool_bg_remover_desc">Isolate subjects with clean studio separation</string>
+    <string name="tool_enhancer">AI Photo Enhancer</string>
+    <string name="tool_enhancer_desc">Sharpen details, balance tone &amp; clarity</string>
+    <string name="tool_bg_changer">Background Changer</string>
+    <string name="tool_bg_changer_desc">Swap scenes with studio lighting backdrops</string>
+    <string name="tool_style_editor">AI Style Editor</string>
+    <string name="tool_style_editor_desc">Apply cinematic violet &amp; editorial grades</string>
+
+    <!-- Prompts Hub & Gallery -->
+    <string name="prompts_hub_title">Choose Prompt Collection</string>
+    <string name="prompts_hub_subtitle">Curated full-length AI photo prompts with live previews</string>
+    <string name="boys_prompts_title">BOYS PROMPTS</string>
+    <string name="boys_prompts_subtitle">Portraits, traditional, casual, DSLR &amp; festival styles</string>
+    <string name="girls_prompts_title">GIRLS PROMPTS</string>
+    <string name="girls_prompts_subtitle">Editorial, saree, wedding, nature &amp; cinematic styles</string>
+    <string name="action_share">Share</string>
+    <string name="cd_share_prompt">Share prompt</string>
+    <string name="cd_prompt_preview">Prompt visual preview — tap for full screen</string>
+    <string name="cd_close_viewer">Close image viewer</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_zoom_reset">Reset zoom</string>
+
+    <!-- Profile & Separate Developer Profile -->
+    <string name="developer_identity_button">ডেভলপার পরিচয়</string>
+    <string name="developer_identity_subtitle">View JAHID EDITOR profile &amp; social links</string>
+    <string name="developer_page_title">Developer Profile</string>
+    <string name="about_developer_title">About Developer</string>
+    <string name="about_this_app_title">About This App</string>
+    <string name="developer_bio">App developer and AI creator focused on building fast, visually refined Android experiences that unite clean mobile engineering with futuristic photo editing workflows.</string>
+    <string name="studio_intro">JAHID AI STUDIO is a futuristic photo studio app built with a consistent Black &amp; Purple workspace, organized Boys &amp; Girls prompt collections, full-screen image previews, and local on-device editing tools.</string>
+    <string name="action_upload_dev_photo">Change Photo</string>
+    <string name="action_remove_dev_photo">Remove</string>
+    <string name="cd_developer_photo">Developer profile photo</string>
+    <string name="social_youtube">YouTube Channel</string>
+    <string name="social_facebook">Facebook</string>
+    <string name="social_tiktok">TikTok</string>
+    <string name="social_telegram_channel">Telegram Channel</string>
+    <string name="social_telegram_support">Telegram Support</string>
+    <string name="info_about_app">About App</string>
+    <string name="info_privacy_policy">Privacy Policy</string>
+    <string name="info_share_app">Share App</string>
+    <string name="info_rate_app">Rate App</string>
+    <string name="info_app_version">App Version</string>
+    <string name="link_not_configured_toast">Link not configured yet. Add your official URL in AppConfig.kt.</string>
+    <string name="link_unavailable_toast">No app found to open this link.</string>
+    <string name="dev_photo_updated_toast">Developer photo updated</string>
+    <string name="dev_photo_removed_toast">Developer photo reset</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_brand_logo">Jahid AI Studio emblem</string>
+    <string name="cd_theme_toggle">Switch studio theme</string>
+    <string name="cd_search_icon">Search</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_favorite_add">Add to favourites</string>
+    <string name="cd_favorite_remove">Remove from favourites</string>
+    <string name="cd_hero_art">Futuristic glass prism photo studio artwork</string>
+    <string name="cd_empty_studio">Floating frosted glass photo frames artwork</string>
+    <string name="cd_imported_photo">Selected studio photo preview</string>
+    <string name="cd_delete_project">Delete project</string>
+    <string name="cd_back">Go back</string>
+
+    <!-- Cloud Auth & Real-Time Admin Sync -->
+    <string name="auth_badge">CLOUD STUDIO</string>
+    <string name="auth_subtitle">Sign in with Google to sync Boys &amp; Girls prompts, banners, and studio settings in real time.</string>
+    <string name="auth_google_sign_in">Continue with Google</string>
+    <string name="auth_signing_in">Signing in securely…</string>
+    <string name="auth_feature_sync">Real-time prompts &amp; categories synced from Admin Panel</string>
+    <string name="auth_feature_galleries">Curated Boys &amp; Girls galleries with full-screen previews</string>
+    <string name="auth_feature_security">Protected Google authentication powered by Firebase</string>
+    <string name="auth_footer_note">Your personal photos and edits stay private on your device.</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="signed_out_toast">Signed out successfully</string>
+    <string name="maintenance_title">Studio Maintenance</string>
+    <string name="maintenance_default_body">JAHID AI STUDIO is currently undergoing scheduled maintenance. Please check back shortly.</string>
+    <string name="account_disabled_title">Account Disabled</string>
+    <string name="account_disabled_body">Your account has been temporarily deactivated by an administrator. Contact Telegram Support from Developer Profile if needed.</string>
+    <string name="link_not_configured_toast_cloud">Link not configured yet. Add it in the Admin Panel under Social Links.</string>
+
+    <!-- Google AdMob (Official Google TEST App ID during development) -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="ad_badge_label">Ad</string>
+    <string name="ad_test_mode_badge">Test Ads Mode</string>
+    <string name="ad_privacy_choices">Ad Privacy Choices</string>
+    <string name="ad_privacy_choices_desc">Review or update your advertising consent preferences</string>
+    <string name="ad_privacy_updated_toast">Privacy preferences updated</string>
+    <string name="ad_privacy_unavailable_toast">Privacy options are not required in your region</string>
+    <string name="ad_unavailable_toast">Video ad is not ready yet. Please try again in a moment.</string>
+    <string name="rewarded_card_title">Unlock Studio Pro Presets (Optional)</string>
+    <string name="rewarded_card_subtitle">Watch one optional short video ad to unlock bonus studio color presets for this session.</string>
+    <string name="rewarded_card_unlocked">Studio Pro Presets Unlocked</string>
+    <string name="rewarded_card_unlocked_subtitle">Bonus studio presets are active for this session.</string>
+    <string name="rewarded_watch_cta">Watch Video</string>
+    <string name="rewarded_dialog_title">Optional Rewarded Video</string>
+    <string name="rewarded_dialog_body">Would you like to watch a short video ad to unlock bonus Studio Pro color presets for this session? All standard editing tools remain free without watching.</string>
+    <string name="rewarded_dialog_confirm">Watch Ad</string>
+    <string name="rewarded_dialog_cancel">Not Now</string>
+    <string name="rewarded_unlocked_toast">Studio Pro presets unlocked for this session!</string>
+    <string name="cd_ad_banner">Advertisement banner</string>
+    <string name="cd_ad_native">Sponsored advertisement card</string>
+</resources>
